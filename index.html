@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Frontend quiz app</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @font-face {
+          font-family: "Rubik";
+          src: url(./assets/fonts/Rubik-VariableFont_wght.ttf) format("truetype");
+        }
+        :root {
+            --smallfont:#626c7f;
+            --resultfont:#313e51;
+            --progressContainer:white;
+            --primary-bg: #f4f6fa;
+            --text-primary: #2d1b69;
+            --text-secondary: #626c7f;
+            --accent-color: #8a6bff;
+            --accent-hover: #7451ff;
+            --tab-bg: rgba(255, 255, 255, 0.9);
+            --tab-border: rgba(138, 107, 255, 0.2);
+            --tab-active: #8a6bff;
+            --icon-bg: #f0ebff;
+            --shadow: rgba(138, 107, 255, 0.15);
+            --transition-duration: 0.5s;
+            --wave-color-1: rgba(138, 107, 255, 0.05);
+            --wave-color-2: rgba(200, 180, 255, 0.05);
+            --wave-color-3: rgba(230, 220, 255, 0.05);
+        }
+
+        .dark-mode {
+            --smallfont:#abc1e1;
+            --resultfont:white;
+            --progressContainer:#3b4d66;
+            --primary-bg: #313e51;
+            --text-primary: #f0e6ff;
+            --text-secondary: #b8a9e0;
+            --accent-color: #a68bff;
+            --accent-hover: #c0a9ff;
+            --tab-bg: rgba(50, 40, 90, 0.9);
+            --tab-border: rgba(166, 139, 255, 0.3);
+            --tab-active: #a68bff;
+            --icon-bg: #3a2a6a;
+            --shadow: rgba(30, 20, 60, 0.5);      
+            --wave-color-1: rgba(166, 139, 255, 0.05);
+            --wave-color-2: rgba(120, 100, 200, 0.05);
+            --wave-color-3: rgba(80, 60, 150, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-duration) ease,
+                        color var(--transition-duration) ease,
+                        border-color var(--transition-duration) ease,
+                        box-shadow var(--transition-duration) ease;
+        }
+
+        body {
+            font-family: "Rubik",sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        
+        }
+        body::before {
+            content: ''; 
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;      
+            -webkit-mask-image: url('./assets/images/pattern-background-desktop-light.svg');
+            mask-image:url('./assets/images/pattern-background-desktop-light.svg');
+            -webkit-mask-size: cover; 
+            mask-size: cover;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;    
+            background-color: #edf1f9;
+        }
+        body.dark-mode::before{
+            -webkit-mask-image: url("./assets/images/pattern-background-desktop-dark.svg")!important;
+            mask-image:url("./assets/images/pattern-background-desktop-dark.svg")!important;
+            background-color: #2d3949;
+        }
+        .container {
+            display: flex;
+            max-width: 1157px;
+            height: 464px;
+            width: 100%;
+            gap: 128px;
+            background: transparent;
+            border-radius: 24px;
+            overflow: visible;
+            position:absolute;
+            align-items: flex-start;
+            justify-content: flex-start;
+         
+        }
+
+        /* 左侧内容区域 */
+        .content-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-text {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--accent-color), #c0a9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-subtext {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            max-width: 400px;
+            font-style: italic;
+        }
+
+        /* 右侧选项卡区域 */
+        .content-right {
+            width: 564px;
+            height: 464px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tabs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tab {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            padding: 20px 25px;
+            background: var(--tab-bg);
+            border-radius: 24px;
+            cursor: pointer;
+            border: 2px solid var(--tab-border);
+            transition: all var(--transition-duration) ease;
+            position: relative;
+            overflow: hidden;
+        }
+    
+        .tab .ima1{
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 56px;
+          height: 56px;
+          border-radius: 12px;
+          background-color: #fff5ed;
+        }
+        .tab .ima2{
+          display: flex;
+          justify-content: center;
+          align-items: center;  
+          width: 56px;
+          height: 56px;
+          border-radius: 12px;
+          background-color: #e0fdef;
+        }
+        .tab .ima3{
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 56px;
+          height: 56px;
+          border-radius: 12px;
+          background-color: #ebf0ff;
+        }
+        .tab .ima4{
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 56px;
+          height: 56px;
+          border-radius: 12px;
+          background-color: #f6e7ff;
+        }
+        .tab img{
+          width: 40px;
+          height: 40px;
+        }
+        .tab:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .active {
+            border:#a68bff 2px solid ;
+            box-shadow: 0 10px 20px var(--shadow);
+        }
+
+        .tab-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: var(--icon-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 24px;
+            color: var(--accent-color);
+        }
+
+        .tab-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle-container {
+            display:flex ;
+            position: absolute;
+            top: 97px;
+            right: 140px;
+            gap: 16px;
+            z-index: 10;
+        }
+
+        .theme-toggle-container img{
+            width: 24px;
+            height: 24px;
+        }
+        .theme-toggle-container .sliderBox{
+            padding: 4px;
+            width: 48px;
+            height: 28px;
+            border-radius: 15px;
+            background-color: #a729f5;
+        }
+        .theme-toggle-container .slider{
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+        /* 深色模式下的滑块位置 */
+        .dark-mode .slider {
+            transform: translateX(20px);
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+                max-width: 600px;
+            }
+            
+            .content-right {
+                flex: none;
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .welcome-text {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content-left, .content-right {
+                padding: 40px 30px;
+            }
+            
+            .welcome-text {
+                font-size: 2.2rem;
+            }
+            
+            .tab {
+                padding: 16px 20px;
+            }
+            
+            .tab-text {
+                font-size: 1.2rem;
+            }
+        }
+        .theme-toggle, .tab, .container {
+            transition: all var(--transition-duration) ease;
+        }
+        .container-quiz {
+            display: flex; 
+            max-width: 1157px;
+            height: 660px;
+            width: 100%;
+            gap: 128px;
+            background: transparent;
+            border-radius: 24px;
+            overflow: visible;
+            position: absolute;
+            align-items: flex-start;
+            justify-content: flex-start;
+            top: 224px;
+        }
+        .container-quiz .left .text-content{
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: flex-start;
+            justify-content: flex-start;
+            height: 269px;
+        }
+        .container-quiz .left .text-content p:nth-child(1){
+            font-style: italic;
+            font-size: 20px;
+            line-height: 1.5;
+        }
+        .container-quiz .left .text-content p:nth-child(2){
+            font-style: italic;
+            font-size: 36px;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+        .container-quiz .left .progress-container{
+            width: 465px;
+            height: 16px;
+            border-radius: 10px;
+            padding: 4px;
+            background-color: var(--progressContainer);
+        }
+        .progress{
+            transition: all 0.5s ease;
+            width: 0;
+            height: 8px;
+            border-radius: 4px;
+            background-color: #a729f5
+        }
+        .container-quiz .right{
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            width: 564px;
+            height: 660px;
+        }
+        .container-quiz .right .btns{
+            display: flex;
+            flex-direction: column;
+
+            width: 564px;
+            height: 464px;
+            gap: 16px;
+        }
+        .container-quiz .right .btns .btn{
+            position: relative; 
+            align-items: center;
+            display: flex;
+            width: 564px;
+            height: 104px;
+            padding: 24px;
+            gap: 32px;
+            border-radius: 24px;
+            background-color: var(--progressContainer);
+        }
+        .container-quiz .right .btns .btn img {
+            position: absolute;
+            right: 20px; 
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+        }
+        .container-quiz .right .btns .btn .A{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #626c7f;
+            font-size: 28px;
+            line-height: 1;
+            font-weight: 500;
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            background-color: #f4f6fa;
+        }
+        .container-quiz .right .btns .btn .A p{
+            flex: 1;
+            margin: 0;
+            width: auto; 
+            max-width: calc(100% - 100px); 
+        }
+        .container-quiz .right .submit{
+            transition: all 0.5s ease;
+            display: flex;
+            justify-content: center;
+            width: 564px;
+            height: 92px;
+            border-radius: 24px;
+            padding: 32px;
+            background-color: #a729f5;
+            color: white;
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .container-quiz .right .submit:hover{
+            background-color: color-mix(in srgb, #FFFFFF 50%, #A729F5 100%);
+            transform:translateY(-5px)
+        }
+        .container-re{
+            display: flex;
+            width: 1157px;
+            height: 512px;
+            gap: 144px;
+        }
+        .container-re .left{
+            display: flex;
+            flex-direction: column;
+            width: 450px;
+            height: 136px;
+        }
+        .container-re .left p:nth-child(1){
+            font-size: 60px;
+            font-weight: 300;
+            line-height: 1;
+            color: var(--resultfont);
+        }
+        .container-re .left p:nth-child(2){
+            font-size: 64px;
+            font-weight: 500;
+            line-height: 1;
+            color: var(--resultfont);
+        }
+        .container-re .right{
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            width: 564px;
+            height: 512px;
+        }
+        .container-re .right .score{
+            display: flex;
+            flex-direction: column;
+            border-radius: 24px;
+            gap: 40px;
+            padding: 48px;
+            width: 564px;
+            height: 388px;
+            background-color: var(--progressContainer);
+        }
+        .quizName{
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            align-self: center;
+            overflow: visible;
+            gap: 24px;
+            width: auto;
+            height: 56px;
+        }
+        .quizName .icon{
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           border-radius: 10px;
+           width: 56px;
+           height: 56px;
+           background-color: #f6e7ff;
+        }
+        .quizName img{
+            width: 40px;
+            height: 40px;
+        }
+        .quizName p{
+            font-size: 28px;
+            line-height: 1;
+            font-weight: 500;
+            color: var(--resultfont);
+        }
+        .scoften{
+            width: 458px;
+            height: 196px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .scoften .big{
+            font-size: 144px;
+            line-height: 1;
+            font-weight: 500;
+            color: var(--resultfont);
+        }
+        .scoften .small{
+            font-size: 24px;
+            line-height: 1.5;
+            font-weight: 400;
+            color: var(--smallfont);
+        }
+        .playAgain{
+            text-align: center;
+            width: 564px;
+            height: 92px;
+            padding: 32px;
+            border-radius: 24px;
+            font-size: 28px;
+            line-height: 1;
+            color: white;
+            font-weight: 500;
+            background-color: #a729f5;
+            cursor: pointer;
+        }
+        .line1{
+            position: absolute;
+            top: 90px;
+            left: 140px;
+            display: flex;
+            justify-content: space-between;
+            width: 1157px;
+            height: 60px;
+        }
+        .error{
+            display: none;
+            position: absolute;
+            width: 316px;
+            height: 40px;
+            gap: 8px;
+            top: 844px;
+            left: 980px;
+        }
+        .error img{
+            width: 40px;
+            height: 40px;
+        }
+        .error p{
+            font-weight: 400;
+            font-size: 24px;
+            line-height: 1.5;
+            color: #ee5454;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- 主题切换按钮 -->
+    <div class="theme-toggle-container">
+        <img src="./assets/images/icon-sun-dark.svg" alt="">
+        <div class="sliderBox"><div class="slider" id="slider"></div></div>
+        <img src="./assets/images/icon-moon-dark.svg" alt="">
+    </div>
+    <div class="line1">
+    </div>
+    <div class="error">
+        <img src="./assets/images/icon-error.svg" alt="">
+        <p>Please select an answer</p>
+    </div>
+    
+    <!-- <div class="container-re">
+        <div class="left">
+            <p>Quiz completed</p>
+            <p>You scored...</p>
+        </div>
+        <div class="right">
+            <div class="score">
+                <div class="quizName">
+                    <div class="icon">
+                        <img src="./assets/images/icon-accessibility.svg" alt="">
+                    </div>
+                    <p>Accessibility</p>
+                </div>
+                <div class="scoften">
+                    <div class="big">8</div>
+                    <div class="small">out of 10</div>
+                </div>
+            </div>
+            <div class="playAgain">Play Again</div>
+        </div>
+    </div> -->
+
+    <!-- <div class="container-quiz">
+        <div class="left">
+            <div class="text-content">
+                <p >Question of 10</p>
+                <p></p>
+            </div>
+            <div class="progress-container">
+                <div class="progress"></div>
+            </div>
+        </div>
+        <div class="right">
+            <div class="btns">
+                <div class="btn">
+                    <div class="A">
+                      A
+                    </div>
+                    <p></p>
+                </div>
+                <div class="btn">
+                    <div class="A">
+                      B
+                    </div>
+                    <p></p>
+                </div>
+                <div class="btn">
+                    <div class="A">
+                      C
+                    </div>
+                    <p></p>
+                </div>
+                <div class="btn">
+                    <div class="A">
+                      D
+                    </div>
+                    <p></p>
+                </div>
+            </div>
+            <div class="submit">Submit Answer</div>
+        </div>
+    </div> -->
+
+    <div class="container">
+        <!-- 左侧内容 -->
+        <div class="content-left">
+            <h1 class="welcome-text">Welcome to the<br>Frontend Quiz!</h1>
+            <p class="welcome-subtext">Pick a subject to get started.</p>
+        </div>
+
+        <!-- 右侧选项卡 -->
+        <div class="content-right">
+            <div class="tabs-container">
+                <!-- HTML选项卡 -->
+                <div class="tab active" data-subject="html">
+                    <div class="ima1" id="#ima">
+                      <img src="./assets/images/icon-html.svg" alt="">
+                    </div>
+                    <div class="tab-text">HTML</div>
+                </div>
+
+                <!-- CSS选项卡 -->
+                <div class="tab" data-subject="css">
+                    <div class="ima2" id="#ima">
+                      <img src="./assets/images/icon-css.svg" alt="">
+                    </div>
+                    <div class="tab-text">CSS</div>
+                </div>
+
+                <!-- JavaScript选项卡 -->
+                <div class="tab" data-subject="javascript">
+                    <div class="ima3" id="#ima">
+                     <img src="./assets/images/icon-js.svg" alt="">
+                    </div>
+                    <div class="tab-text">JavaScript</div>
+                </div>
+
+                <!-- Accessibility选项卡 -->
+                <div class="tab" data-subject="accessibility">
+                    <div class="ima4" id="#ima">
+                     <img src="./assets/images/icon-accessibility.svg" alt="">
+                    </div>
+                    <div class="tab-text">Accessibility</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        fetch("data.json").then(response => response.json()).then(
+            datas => {const data = datas.quizzes
+            const tabs = document.querySelectorAll('.tab')
+            const body = document.body 
+            const slider = document.querySelector("#slider")
+            const savedDarkMode = localStorage.getItem('darkMode') === 'true'
+            const bodyBackground = document.querySelector("body::before")
+            const container = document.querySelector(".container")
+            const none = document.querySelector(".error")
+            if (slider) {
+                slider.addEventListener('click', function() {
+                    body.classList.toggle('dark-mode')
+                    const isDarkMode = body.classList.contains('dark-mode')
+                    localStorage.setItem('darkMode', isDarkMode)
+                })
+            }
+            if (savedDarkMode) {
+                body.classList.add('dark-mode')
+            }
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'))
+                    this.classList.add('active')           
+                    const selectedSubject = this.getAttribute('data-subject')
+                    getProblems(selectedSubject)
+                })
+            })
+            
+            function getProblems(selectedSubject){
+                let i = 0
+                let rightAnswer = 0
+                let wrongAnswer = 0
+                if (selectedSubject === "html"){
+                    const HTMLpros = data[0]
+                    renderProblems(HTMLpros,i,rightAnswer,wrongAnswer)
+                }else if(selectedSubject === "css"){
+                    const CSSpros = data[1]
+                    renderProblems(CSSpros,i,rightAnswer,wrongAnswer)
+                }else if(selectedSubject === "javascript"){
+                    const JavaScriptpros = data[2]
+                    renderProblems(JavaScriptpros,i,rightAnswer,wrongAnswer)
+                }else if(selectedSubject === "accessibility"){
+                    const Accessibilitypros = data[3]
+                    renderProblems(Accessibilitypros,i,rightAnswer,wrongAnswer)
+                }
+
+            }
+            function renderProblems(problems,i,rightAnswer,wrongAnswer){
+            const iconSrc = problems.icon
+            const title = problems.title
+            if (i=== 0 ){renderIcon(iconSrc,title)}
+            const question = problems.questions[i].question
+            const option = problems.questions[i].options
+            const options = option.map(opt => String(opt).replace(/[<>]/g, m => m === '<' ? '&lt;' : '&gt;'))
+            const answer = problems.questions[i].answer
+            container.innerHTML = ''
+            container.classList.add("container-quiz")
+            container.innerHTML = ` <div class="left">
+                    <div class="text-content">
+                        <p >Question ${i+1} of 10</p>
+                        <p>${question}</p>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+                <div class="right">
+                    <div class="btns">
+                        <div class="btn" data-op = "A" id="a0">
+                            <div class="A">
+                            A
+                            </div>
+                            <p>${options[0]}</p>
+                        </div>
+                        <div class="btn" data-op = "B" id="a1">
+                            <div class="A">
+                            B
+                            </div>
+                            <p>${options[1]}</p>
+                        </div>
+                        <div class="btn" data-op = "C" id="a2">
+                            <div class="A">
+                            C
+                            </div>
+                            <p>${options[2]}</p>
+                        </div>
+                        <div class="btn" data-op = "D" id="a3">
+                            <div class="A">
+                            D
+                            </div>
+                            <p>${options[3]}</p>
+                        </div>
+                    </div>
+                    <div class="submit" id="submit">Submit Answer</div>
+                </div>
+            `
+            const progress = document.querySelector("#progress")
+            progress.style.width = `${i*10}%`
+            const rightBtn = getRightBtn(option,answer)
+            let selectedText = null
+            let selectedBtn = null
+            const btns = document.querySelector(".btns")
+            const btn = btns.querySelectorAll(".btn")
+            const submit = document.querySelector("#submit")
+            btn.forEach(item => {
+                item.addEventListener("click",function(e){
+                selectedText = this.children[1].textContent
+                console.log(selectedText)
+                selectedBtn = this
+                btn.forEach(ite => ite.classList.remove("active"))
+                item.classList.add("active")
+                })
+            })
+            submit.addEventListener("click",function(e){     
+                const answer1 = answer
+                if (selectedBtn === null){
+                    renderNone()
+                    return
+                }else{
+                     none.style.display = "none"
+                }
+                if (i === 9){
+                     if(selectedText === answer1){
+                    i++
+                    rightAnswer++
+                    printRight(i,progress,rightBtn,selectedBtn)
+                    progress.style.width = "100%"
+                    setTimeout(renderResult.bind(null,problems,i,rightAnswer,wrongAnswer,iconSrc,title),1500)
+                }else{
+                    i++
+                    wrongAnswer++
+                    printError(i,progress,rightBtn,selectedBtn)
+                    progress.style.width = "100%"
+                    setTimeout(renderResult.bind(null,problems,i,rightAnswer,wrongAnswer,iconSrc,title),1500)
+                }
+                }
+                if(selectedText === answer1){
+                    i++
+                    rightAnswer++
+                    printRight(i,progress,rightBtn,selectedBtn)
+                    setTimeout(renderProblems.bind(null,problems,i,rightAnswer,wrongAnswer),1500)
+                }else{
+                    i++
+                    wrongAnswer++
+                    printError(i,progress,rightBtn,selectedBtn)
+                    setTimeout(renderProblems.bind(null,problems,i,rightAnswer,wrongAnswer),1500)
+                }
+            })
+            }
+            function renderIcon(iconSrc,title){
+                const quizName = document.createElement("div")
+                const line = document.querySelector(".line1")
+                quizName.classList.add("quizName")
+                quizName.innerHTML = `
+                 <div class="icon">
+                        <img src="${iconSrc}" alt="">
+                    </div>
+                    <p>${title}</p>`
+                const icon = quizName.querySelector(".icon")
+                if (title === "HTML"){
+                   icon.style.backgroundColor = "#fff5ed"
+                }else if(title === "CSS"){
+                  icon.style.backgroundColor = "#e0fdef"
+                }else if(title === "JavaScript"){
+                  icon.style.backgroundColor = "#ebf0ff"
+                }else{
+                  icon.style.backgroundColor = "#f6e7ff"
+                }
+                line.insertBefore(quizName,line.children[0])
+            }
+            function getRightBtn(opt,ans){
+                let rightBtn = null
+                opt.forEach((item,index) => {
+                    if (item == ans){
+                        rightBtn = document.querySelector(`#a${index}`)
+                    }
+                })
+                return rightBtn
+            }
+            function printRight(i,progress,rb,sb){
+                const ab = rb.children[0]
+                ab.style.backgroundColor = "#2fd887"
+                rb.style.border = "#2fd887 2px solid"
+                const img = document.createElement("img")
+                img.src = "./assets/images/icon-correct.svg"
+                img.width = "40px"
+                img.height = "40px"
+                rb.appendChild(img)
+            }
+            function printError(i,progress,rb,sb){
+                const img = document.createElement("img")
+                img.src = "./assets/images/icon-correct.svg"
+                img.width = "40px"
+                img.height = "40px"
+                rb.appendChild(img)
+                const ab = sb.children[0]
+                ab.style.backgroundColor = "#ee5454"
+                sb.style.border = "#ee5454 2px solid"
+                const img2 = document.createElement("img")
+                img2.src = "./assets/images/icon-error.svg"
+                img2.width = "40px"
+                img2.height = "40px"
+                sb.appendChild(img2)
+            }
+               
+            function renderResult(problems,i,rightAnswer,wrongAnswer,iconSrc,title){
+                const line = document.querySelector(".line1")
+                const quizName = document.querySelector(".quizName")
+                i = 0
+                container.innerHTML = ""
+                container.classList.remove("container-quiz")
+                container.classList.add("container-re")
+                container.innerHTML = `<div class="left">
+                <p>Quiz completed</p>
+                <p>You scored...</p>
+                    </div>
+                <div class="right">
+                    <div class="score">
+                        <div class="quizName">
+                            <div class="icon">
+                                <img src="${iconSrc}" alt="">
+                            </div>
+                            <p>${title}</p>
+                        </div>
+                        <div class="scoften">
+                            <div class="big">${rightAnswer}</div>
+                            <div class="small">out of 10</div>
+                        </div>
+                    </div>
+                    <div class="playAgain">Play Again</div>
+                </div>`
+               const icon = container.querySelector(".icon")
+                if (title === "HTML"){
+                   icon.style.backgroundColor = "#fff5ed"
+                }else if(title === "CSS"){
+                  icon.style.backgroundColor = "#e0fdef"
+                }else if(title === "JavaScript"){
+                  icon.style.backgroundColor = "#ebf0ff"
+                }else{
+                  icon.style.backgroundColor = "#f6e7ff"
+                }
+                const again = container.querySelector(".playAgain")
+                again.addEventListener("click",function(e){
+                    container.innerHTML = ""
+                    line.removeChild(quizName)
+                    container.innerHTML = `
+                    <div class="container">
+        <!-- 左侧内容 -->
+        <div class="content-left">
+            <h1 class="welcome-text">Welcome to the<br>Frontend Quiz!</h1>
+            <p class="welcome-subtext">Pick a subject to get started.</p>
+        </div>
+
+        <!-- 右侧选项卡 -->
+        <div class="content-right">
+            <div class="tabs-container">
+                <!-- HTML选项卡 -->
+                <div class="tab active" data-subject="html">
+                    <div class="ima1" id="#ima">
+                      <img src="./assets/images/icon-html.svg" alt="">
+                    </div>
+                    <div class="tab-text">HTML</div>
+                </div>
+
+                <!-- CSS选项卡 -->
+                <div class="tab" data-subject="css">
+                    <div class="ima2" id="#ima">
+                      <img src="./assets/images/icon-css.svg" alt="">
+                    </div>
+                    <div class="tab-text">CSS</div>
+                </div>
+
+                <!-- JavaScript选项卡 -->
+                <div class="tab" data-subject="javascript">
+                    <div class="ima3" id="#ima">
+                     <img src="./assets/images/icon-js.svg" alt="">
+                    </div>
+                    <div class="tab-text">JavaScript</div>
+                </div>
+
+                <!-- Accessibility选项卡 -->
+                <div class="tab" data-subject="accessibility">
+                    <div class="ima4" id="#ima">
+                     <img src="./assets/images/icon-accessibility.svg" alt="">
+                    </div>
+                    <div class="tab-text">Accessibility</div>
+                </div>
+            </div>
+        </div>
+    </div>
+                    `
+                    container.classList.remove("container-re")
+                    const tabs = document.querySelectorAll('.tab')
+                    tabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'))
+                    this.classList.add('active')           
+                    const selectedSubject = this.getAttribute('data-subject')
+                    getProblems(selectedSubject)
+                })
+            })
+                })
+            }
+            function renderNone(){
+                 const none = document.querySelector(".error")
+                 none.style.display = "flex"
+            }
+        })
+         
+        
+    </script>
+</body>
+</html>
+       
